@@ -75,7 +75,6 @@
   },
   "providers": {
     "ollama": "اولاما (محلی)",
-    "openai": "OpenAI",
     "anthropic": "Anthropic"
   },
   "wizard": {

@@ -13,7 +13,7 @@ import { chunkText, cloudPaths } from '@/lib/speechVoices';
  *            token) and played in an <audio> element
  *   device   the best installed `speechSynthesis` voice for the language (Windows
  *            ships system voices, so this works with no install)
- *   system   Rust `tutor_speak_text` (OpenAI key, or macOS `say`) — last resort
+ *   system   Rust `tutor_speak_text` (macOS `say`) — last resort
  * If an engine fails, the next one speaks.
  *
  *   speak(text, lang, opts?)  say it; resolves when it ends (or was cut off), never rejects

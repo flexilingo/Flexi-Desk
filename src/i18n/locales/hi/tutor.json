@@ -75,7 +75,6 @@
   },
   "providers": {
     "ollama": "ओलामा (लोकल)",
-    "openai": "OpenAI",
     "anthropic": "Anthropic"
   },
   "wizard": {

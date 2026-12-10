@@ -62,13 +62,13 @@ beforeEach(async () => {
         return null;
       case 'ai_test':
         if (aiTestError) throw aiTestError;
-        return { provider: 'openai', model: 'gpt-4o-mini', reply: 'ready' };
+        return { provider: 'anthropic', model: 'claude-test', reply: 'ready' };
       default:
         return null;
     }
   });
   useAuthStore.setState({ session: null, isLoading: false });
-  useAiSourceStore.setState({ loaded: false, provider: 'ollama', model: null, baseUrl: '', hasKey: false, cloudOptIn: false });
+  useAiSourceStore.setState({ loaded: false, provider: 'ollama', model: null, hasKey: false, cloudOptIn: false });
   useOllamaStore.setState({ isConnected: false, installedModels: [], installStatus: null, selectedModel: null, error: null });
   await i18n.changeLanguage('en');
 });
@@ -108,26 +108,21 @@ describe('AI setup card', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save and test' }));
 
     await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
-    expect(settings.ai_provider).toBe('openai');
-    expect(settings.openai_api_key).toBe('sk-test-123');
-    expect(settings.openai_base_url).toBe('');
+    expect(settings.ai_provider).toBe('anthropic');
+    expect(settings.anthropic_api_key).toBe('sk-test-123');
     expect(invoke).toHaveBeenCalledWith('ai_test');
   });
 
-  it('an OpenAI-compatible server needs only its address', async () => {
-    const onReady = vi.fn();
-    render(<AiSetupCard onReady={onReady} />);
+  it('offers only the Anthropic key: no other provider and no server address', async () => {
+    render(<AiSetupCard />);
     fireEvent.click(await screen.findByRole('button', { name: /Use my own key/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Other (OpenAI-compatible)' }));
-    fireEvent.change(screen.getByLabelText(/Server address/), { target: { value: 'http://localhost:1234' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save and test' }));
-    await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
-    expect(settings.ai_provider).toBe('openai');
-    expect(settings.openai_base_url).toBe('http://localhost:1234');
+    expect(screen.getByText('Anthropic')).toBeInTheDocument();
+    expect(screen.queryByText(/OpenAI/)).toBeNull();
+    expect(screen.queryByLabelText(/Server address/)).toBeNull();
   });
 
   it('a rejected key stays inline, keeps the form, and does not continue', async () => {
-    aiTestError = 'OpenAI error (401 Unauthorized): bad key';
+    aiTestError = 'Anthropic error (401 Unauthorized): bad key';
     const onReady = vi.fn();
     render(<AiSetupCard onReady={onReady} />);
     fireEvent.click(await screen.findByRole('button', { name: /Use my own key/ }));
@@ -139,8 +134,8 @@ describe('AI setup card', () => {
   });
 
   it('does not re-fire the action when shown while the AI is already ready', async () => {
-    settings.ai_provider = 'openai';
-    settings.openai_api_key = 'sk-ok';
+    settings.ai_provider = 'anthropic';
+    settings.anthropic_api_key = 'sk-ok';
     const onReady = vi.fn();
     render(<AiSetupCard onReady={onReady} />);
     await waitFor(() => expect(invoke).toHaveBeenCalledWith('get_setting', { key: 'ai_provider' }));

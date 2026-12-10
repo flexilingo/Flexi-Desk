@@ -13,14 +13,9 @@
     "working": "सेट हो रहा है...",
     "provider": "प्रदाता",
     "providers": {
-      "openai": "OpenAI",
-      "anthropic": "Anthropic",
-      "compatible": "अन्य (OpenAI-संगत)"
+      "anthropic": "Anthropic"
     },
-    "baseUrl": "सर्वर का पता",
-    "baseUrlHint": "LM Studio, OpenRouter या किसी भी OpenAI-संगत सर्वर के लिए, जैसे http://localhost:1234",
     "key": "API कुंजी",
-    "keyOptional": "API कुंजी (अगर सर्वर को ज़रूरत नहीं तो खाली छोड़ें)",
     "model": "मॉडल (वैकल्पिक)",
     "keyPrivacy": "कुंजी इसी कंप्यूटर पर रहती है और सिर्फ़ आपके चुने प्रदाता को भेजी जाती है।",
     "saveAndTest": "सहेजें और जाँचें",
@@ -61,9 +56,7 @@
     "status": {
       "checking": "आपका AI जाँचा जा रहा है...",
       "device": "इसी कंप्यूटर पर: {{model}}",
-      "openai": "आपकी OpenAI कुंजी: {{model}}",
-      "anthropic": "आपकी Anthropic कुंजी: {{model}}",
-      "compatible": "आपका सर्वर {{url}}: {{model}}"
+      "anthropic": "आपकी Anthropic कुंजी: {{model}}"
     },
     "test": "जाँचें",
     "testOk": "यह काम करता है। {{model}} ने जवाब दिया: {{reply}}",
@@ -85,7 +78,7 @@
     "timeoutSaveFailed": "समय-सीमा सहेजी नहीं जा सकी। फिर से कोशिश करें।"
   },
   "wizard": {
-    "ownKeyLink": "इसके बजाय मेरी अपनी कुंजी इस्तेमाल करें (OpenAI, Anthropic या कोई और सर्वर)",
+    "ownKeyLink": "इसके बजाय मेरी अपनी Anthropic कुंजी इस्तेमाल करें",
     "ownKeyReady": "आपकी अपनी AI कुंजी सेट हो गई है। आप तैयार हैं।"
   },
   "engine": {

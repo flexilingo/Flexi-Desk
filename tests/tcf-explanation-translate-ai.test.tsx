@@ -41,7 +41,7 @@ function world(o: { engine?: boolean; cloud?: boolean; pro?: boolean }) {
     subscription: o.pro ? { tier: 'pro', planId: 'p', status: 'active', periodStart: '', periodEnd: '', hasStripeSubscription: true } : null,
     hasResolved: true,
   });
-  useAiSourceStore.setState({ loaded: true, provider: 'ollama', model: null, baseUrl: '', hasKey: false, cloudOptIn: !!o.cloud });
+  useAiSourceStore.setState({ loaded: true, provider: 'ollama', model: null, hasKey: false, cloudOptIn: !!o.cloud });
   useOllamaStore.setState({
     isConnected: !!o.engine,
     installStatus: { isInstalled: !!o.engine, binaryPath: null, isManaged: true, isSystemInstall: false, isServeRunning: !!o.engine, platform: 'macos', arch: 'aarch64' },

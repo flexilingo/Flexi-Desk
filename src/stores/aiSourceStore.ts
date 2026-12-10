@@ -15,14 +15,13 @@ import {
 
 /**
  * The user's AI choice, read from the same settings the Rust side reads
- * (`ai_provider`, `ai_model`, `<provider>_api_key`, `<provider>_base_url`), plus the
+ * (`ai_provider`, `ai_model`, `<provider>_api_key`), plus the
  * one switch that allows FlexiLingo's cloud AI (`ai_use_cloud`, off by default).
  */
 interface AiSourceState {
   loaded: boolean;
   provider: AiProviderId;
   model: string | null;
-  baseUrl: string;
   hasKey: boolean;
   cloudOptIn: boolean;
 
@@ -33,35 +32,32 @@ interface AiSourceState {
   /** Re-checks only the on-device model (it can be started or stopped outside the app); throttled. */
   refreshLocal: () => Promise<void>;
   setCloudOptIn: (on: boolean) => Promise<void>;
-  /** Saves a "my own key" setup (OpenAI, Anthropic, or an OpenAI-compatible address). */
+  /** Saves a "my own key" setup (Anthropic). */
   saveOwnKey: (input: {
     provider: Exclude<AiProviderId, 'ollama'>;
     apiKey: string;
-    baseUrl: string;
     model: string;
   }) => Promise<void>;
   /** Points every feature at the model on this computer. */
   pointAtDevice: (model?: string) => Promise<void>;
 }
 
+// A saved provider this version does not offer (the removed OpenAI one) reads as the on-device
+// default; Rust moves the saved setting itself at start-up.
 const asProvider = (value: string | null): AiProviderId =>
-  value === 'openai' || value === 'anthropic' ? value : 'ollama';
+  value === 'anthropic' ? value : 'ollama';
 
 async function readSettings() {
   const provider = asProvider(await getSetting('ai_provider'));
-  const [model, key, baseUrl, cloud] = await Promise.all([
+  const [model, key, cloud] = await Promise.all([
     getSetting('ai_model'),
     getSetting(`${provider}_api_key`),
-    getSetting(`${provider}_base_url`),
     getSetting('ai_use_cloud'),
   ]);
-  const url = (baseUrl ?? '').trim();
-  const hasKey =
-    provider === 'ollama' ? false : !!(key ?? '').trim() || (provider === 'openai' && url !== '');
+  const hasKey = provider === 'ollama' ? false : !!(key ?? '').trim();
   return {
     provider,
     model: (model ?? '').trim() || null,
-    baseUrl: provider === 'ollama' ? '' : url,
     hasKey,
     cloudOptIn: cloud === '1',
   };
@@ -73,7 +69,6 @@ export const useAiSourceStore = create<AiSourceState>()((set, get) => ({
   loaded: false,
   provider: 'ollama',
   model: null,
-  baseUrl: '',
   hasKey: false,
   cloudOptIn: false,
 
@@ -113,11 +108,9 @@ export const useAiSourceStore = create<AiSourceState>()((set, get) => ({
     set({ cloudOptIn: on });
   },
 
-  saveOwnKey: async ({ provider, apiKey, baseUrl, model }) => {
+  saveOwnKey: async ({ provider, apiKey, model }) => {
     await setSetting('ai_provider', provider);
     if (apiKey.trim()) await setSetting(`${provider}_api_key`, apiKey.trim());
-    // An empty address means the provider's official one; the backend ignores blanks.
-    await setSetting(`${provider}_base_url`, provider === 'openai' ? baseUrl.trim() : '');
     await setSetting('ai_model', model.trim() || OWN_KEY_DEFAULT_MODEL[provider]);
     await get().refresh();
   },

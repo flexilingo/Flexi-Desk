@@ -71,15 +71,14 @@ fn ai_available(conn: &Conn, config: &PracticeConfig) -> bool {
     if s.provider == "ollama" {
         true
     } else {
-        // An OpenAI-compatible server on a custom address may need no key.
-        s.api_key.is_some() || (s.provider == "openai" && s.base_url.is_some())
+        s.api_key.is_some()
     }
 }
 
-/// Local TTS: the OS voice on macOS, or cloud TTS when an OpenAI key is set.
+/// Local TTS: the OS voice, which the desktop app has on macOS.
 /// Gates whether `listen_again` can be served without a captured audio clip.
-fn tts_available(conn: &Conn) -> bool {
-    cfg!(target_os = "macos") || setting(conn, "openai_api_key").is_some()
+fn tts_available(_conn: &Conn) -> bool {
+    cfg!(target_os = "macos")
 }
 
 /// Deck language (used as the learning language in generation prompts).

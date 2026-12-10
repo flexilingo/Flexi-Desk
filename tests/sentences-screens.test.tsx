@@ -53,7 +53,7 @@ function world(o: { signedIn?: boolean; ai?: 'own' | 'none'; server?: ServerOpti
   useAuthStore.setState({ session: o.signedIn === false ? null : SIGNED_IN, isLoading: false });
   useSubscriptionStore.setState({ subscription: null, hasResolved: true });
   const running = (o.ai ?? 'own') === 'own';
-  useAiSourceStore.setState({ loaded: true, provider: 'ollama', model: null, baseUrl: '', hasKey: false, cloudOptIn: false });
+  useAiSourceStore.setState({ loaded: true, provider: 'ollama', model: null, hasKey: false, cloudOptIn: false });
   useOllamaStore.setState({
     isConnected: running,
     installStatus: { isInstalled: running, binaryPath: null, isManaged: true, isSystemInstall: false, isServeRunning: running, platform: 'macos', arch: 'aarch64' },

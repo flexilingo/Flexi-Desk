@@ -69,6 +69,9 @@ pub fn run() {
             // Seed keyboard shortcut defaults
             shortcuts::seed_defaults(&conn).ok();
 
+            // A provider an older version offered and this one does not: move that setting to the default.
+            ai::provider::migrate_removed_providers(&conn);
+
             // The user's AI time limit (Settings -> My AI) applies from the first call.
             ai::provider::load_request_timeout(&conn);
 

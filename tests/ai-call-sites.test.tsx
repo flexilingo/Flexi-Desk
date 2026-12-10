@@ -43,7 +43,7 @@ import { useOllamaStore } from '@/stores/ollamaStore';
 
 const SIGNED_IN = { access_token: 't', refresh_token: 'r', user_id: 'u1', email: 'test@example.com', expires_at: 9999999999 };
 
-function world(o: { signedIn?: boolean; tier?: string; cloud?: boolean; provider?: 'ollama' | 'openai'; hasKey?: boolean; engineRunning?: boolean }) {
+function world(o: { signedIn?: boolean; tier?: string; cloud?: boolean; provider?: 'ollama' | 'anthropic'; hasKey?: boolean; engineRunning?: boolean }) {
   useAuthStore.setState({ session: o.signedIn ? SIGNED_IN : null, isLoading: false });
   useSubscriptionStore.setState({
     subscription: o.tier ? { tier: o.tier, planId: 'p', status: 'active', periodStart: '', periodEnd: '', hasStripeSubscription: true } : null,
@@ -53,7 +53,6 @@ function world(o: { signedIn?: boolean; tier?: string; cloud?: boolean; provider
     loaded: true,
     provider: o.provider ?? 'ollama',
     model: null,
-    baseUrl: '',
     hasKey: !!o.hasKey,
     cloudOptIn: !!o.cloud,
   });
@@ -100,7 +99,7 @@ describe('CELPIP insight follows the policy', () => {
   });
 
   it('uses the user\'s own key when that is their AI', () => {
-    world({ provider: 'openai', hasKey: true });
+    world({ provider: 'anthropic', hasKey: true });
     celpipResults();
     results();
     expect(captured.origin).toBe('own_key');
@@ -154,13 +153,13 @@ describe('sentence chat', () => {
   });
 
   it('shows no setup card when the AI is ready', () => {
-    world({ provider: 'openai', hasKey: true });
+    world({ provider: 'anthropic', hasKey: true });
     sheet();
     expect(screen.queryByText('Set up your AI')).toBeNull();
   });
 
   it('a setup error from the model turns into the setup card, not raw text', async () => {
-    world({ provider: 'openai', hasKey: true });
+    world({ provider: 'anthropic', hasKey: true });
     invoke.mockImplementation(async (cmd: string) => {
       if (cmd === 'ai_sentence_chat') throw 'AI_KEY_MISSING';
       return null;
@@ -175,7 +174,7 @@ describe('sentence chat', () => {
 
 describe('Settings > AI', () => {
   it('the cloud switch is off by default and disabled when signed out', async () => {
-    world({ provider: 'openai', hasKey: true });
+    world({ provider: 'anthropic', hasKey: true });
     render(<AiSettingsSection />);
     const sw = await screen.findByRole('switch');
     expect(sw).toHaveAttribute('aria-checked', 'false');
@@ -184,7 +183,7 @@ describe('Settings > AI', () => {
   });
 
   it('a paid signed-in user can switch cloud AI on, and it is saved', async () => {
-    world({ signedIn: true, tier: 'pro', provider: 'openai', hasKey: true });
+    world({ signedIn: true, tier: 'pro', provider: 'anthropic', hasKey: true });
     render(<AiSettingsSection />);
     const sw = await screen.findByRole('switch');
     expect(sw).not.toBeDisabled();
@@ -194,13 +193,13 @@ describe('Settings > AI', () => {
   });
 
   it('the test button sends one real tiny prompt and reports the answer', async () => {
-    world({ provider: 'openai', hasKey: true });
+    world({ provider: 'anthropic', hasKey: true });
     invoke.mockImplementation(async (cmd: string) =>
-      cmd === 'ai_test' ? { provider: 'openai', model: 'gpt-4o-mini', reply: 'ready' } : null,
+      cmd === 'ai_test' ? { provider: 'anthropic', model: 'claude-test', reply: 'ready' } : null,
     );
     render(<AiSettingsSection />);
     fireEvent.click(await screen.findByRole('button', { name: 'Test' }));
-    expect(await screen.findByText(/It works\. gpt-4o-mini answered: ready/)).toBeInTheDocument();
+    expect(await screen.findByText(/It works\. claude-test answered: ready/)).toBeInTheDocument();
     expect(invoke).toHaveBeenCalledWith('ai_test');
   });
 

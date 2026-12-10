@@ -73,7 +73,6 @@
   },
   "providers": {
     "ollama": "Ollama (cục bộ)",
-    "openai": "OpenAI",
     "anthropic": "Anthropic"
   },
   "wizard": {

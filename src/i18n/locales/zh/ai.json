@@ -13,14 +13,9 @@
     "working": "正在设置...",
     "provider": "服务商",
     "providers": {
-      "openai": "OpenAI",
-      "anthropic": "Anthropic",
-      "compatible": "其他（兼容 OpenAI）"
+      "anthropic": "Anthropic"
     },
-    "baseUrl": "服务器地址",
-    "baseUrlHint": "适用于 LM Studio、OpenRouter 或任何兼容 OpenAI 的服务器，例如 http://localhost:1234",
     "key": "API 密钥",
-    "keyOptional": "API 密钥（服务器不需要则留空）",
     "model": "模型（可选）",
     "keyPrivacy": "密钥只保存在这台电脑上，只会发送给你选择的服务商。",
     "saveAndTest": "保存并测试",
@@ -61,9 +56,7 @@
     "status": {
       "checking": "正在检查你的 AI...",
       "device": "在这台电脑上：{{model}}",
-      "openai": "你的 OpenAI 密钥：{{model}}",
-      "anthropic": "你的 Anthropic 密钥：{{model}}",
-      "compatible": "你的服务器 {{url}}：{{model}}"
+      "anthropic": "你的 Anthropic 密钥：{{model}}"
     },
     "test": "测试",
     "testOk": "可以使用。{{model}} 回答：{{reply}}",
@@ -85,7 +78,7 @@
     "timeoutSaveFailed": "无法保存时限，请重试。"
   },
   "wizard": {
-    "ownKeyLink": "改用我自己的密钥（OpenAI、Anthropic 或其他服务器）",
+    "ownKeyLink": "改用我自己的 Anthropic 密钥",
     "ownKeyReady": "你自己的 AI 密钥已设置好，可以开始了。"
   },
   "engine": {
