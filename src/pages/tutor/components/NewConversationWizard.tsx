@@ -16,11 +16,10 @@ import type { ConversationMode } from '../types';
 
 const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
-const PROVIDERS = ['ollama', 'openai', 'anthropic'];
+const PROVIDERS = ['ollama', 'anthropic'];
 
 const DEFAULT_MODELS: Record<string, string> = {
   ollama: 'llama3.2',
-  openai: 'gpt-4o-mini',
   anthropic: 'claude-sonnet-4-20250514',
 };
 

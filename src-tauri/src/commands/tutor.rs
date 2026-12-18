@@ -863,102 +863,13 @@ pub fn tutor_stop_speaking() -> Result<(), String> {
 
 #[tauri::command]
 pub async fn tutor_speak_text(
-    state: State<'_, AppState>,
     text: String,
     language: Option<String>,
 ) -> Result<(), String> {
     // Kill any existing TTS process before starting a new one
     kill_tts();
 
-    // Read OpenAI API key from settings
-    let api_key: Option<String> = {
-        let conn = lock_db(&state)?;
-        conn.query_row(
-            "SELECT value FROM settings WHERE key = 'openai_api_key'",
-            [],
-            |row: &rusqlite::Row| row.get(0),
-        )
-        .ok()
-    };
-
-    if let Some(key) = api_key {
-        if !key.is_empty() {
-            // Use OpenAI TTS API — send full text as one request for seamless playback
-            let client = reqwest::Client::new();
-            let response = client
-                .post("https://api.openai.com/v1/audio/speech")
-                .header("Authorization", format!("Bearer {key}"))
-                .header("Content-Type", "application/json")
-                .json(&serde_json::json!({
-                    "model": "tts-1",
-                    "input": text,
-                    "voice": "nova",
-                    "response_format": "mp3"
-                }))
-                .send()
-                .await
-                .map_err(|e| format!("TTS API request failed: {e}"))?;
-
-            if !response.status().is_success() {
-                let status = response.status();
-                let body = response.text().await.unwrap_or_default();
-                return Err(format!("TTS API error ({status}): {body}"));
-            }
-
-            let bytes = response
-                .bytes()
-                .await
-                .map_err(|e| format!("Failed to read TTS response: {e}"))?;
-
-            let uuid = whisper::uuid_hex();
-            let tmp_dir = std::env::temp_dir();
-            let mp3_path = tmp_dir.join(format!("tutor_tts_{uuid}.mp3"));
-
-            std::fs::write(&mp3_path, &bytes)
-                .map_err(|e| format!("Failed to write TTS audio: {e}"))?;
-
-            let mp3_str = mp3_path
-                .to_str()
-                .ok_or_else(|| "Invalid MP3 path".to_string())?
-                .to_string();
-
-            // Play audio with afplay (macOS), tracking PID for killability
-            {
-                let result = tokio::task::spawn_blocking(move || {
-                    let mut child = match std::process::Command::new("afplay")
-                        .arg(&mp3_str)
-                        .spawn()
-                    {
-                        Ok(c) => c,
-                        Err(e) => {
-                            let _ = std::fs::remove_file(&mp3_str);
-                            return Err(format!("afplay failed to start: {e}"));
-                        }
-                    };
-
-                    // Store PID so tutor_stop_speaking can kill it
-                    TTS_PID.store(child.id(), Ordering::SeqCst);
-
-                    let _ = child.wait();
-
-                    // Clear PID on completion
-                    TTS_PID.store(0, Ordering::SeqCst);
-
-                    // Clean up temp file
-                    let _ = std::fs::remove_file(&mp3_str);
-                    Ok(())
-                })
-                .await
-                .map_err(|e| format!("Playback error: {e}"))?;
-
-                result?;
-            }
-
-            return Ok(());
-        }
-    }
-
-    // Fallback: macOS `say` command with PID tracking
+    // The computer's own voice: macOS `say`, with PID tracking so it can be stopped
     let lang = language.unwrap_or_else(|| "en".to_string());
     let voice = match lang.as_str() {
         "en" => "Samantha",

@@ -31,7 +31,6 @@ export function AiSettingsSection() {
   const { own: source, cloudActive, refresh } = useAiSource();
   const provider = useAiSourceStore((s) => s.provider);
   const model = useAiSourceStore((s) => s.model);
-  const baseUrl = useAiSourceStore((s) => s.baseUrl);
   const cloudOptIn = useAiSourceStore((s) => s.cloudOptIn);
   const setCloudOptIn = useAiSourceStore((s) => s.setCloudOptIn);
 
@@ -62,10 +61,7 @@ export function AiSettingsSection() {
     if (source.kind === 'checking') return t('settings.status.checking');
     if (source.kind === 'unconfigured') return t(`reason.${source.reason}`);
     if (provider === 'ollama') return t('settings.status.device', { model: model ?? '' });
-    if (provider === 'anthropic') return t('settings.status.anthropic', { model: model ?? '' });
-    return baseUrl
-      ? t('settings.status.compatible', { url: baseUrl, model: model ?? '' })
-      : t('settings.status.openai', { model: model ?? '' });
+    return t('settings.status.anthropic', { model: model ?? '' });
   })();
 
   const runTest = async () => {

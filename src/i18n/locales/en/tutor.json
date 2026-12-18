@@ -75,7 +75,6 @@
   },
   "providers": {
     "ollama": "Ollama (Local)",
-    "openai": "OpenAI",
     "anthropic": "Anthropic"
   },
   "wizard": {

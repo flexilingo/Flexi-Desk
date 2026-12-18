@@ -13,14 +13,9 @@
     "working": "Đang thiết lập...",
     "provider": "Nhà cung cấp",
     "providers": {
-      "openai": "OpenAI",
-      "anthropic": "Anthropic",
-      "compatible": "Khác (tương thích OpenAI)"
+      "anthropic": "Anthropic"
     },
-    "baseUrl": "Địa chỉ máy chủ",
-    "baseUrlHint": "Dành cho LM Studio, OpenRouter hoặc bất kỳ máy chủ tương thích OpenAI nào, ví dụ http://localhost:1234",
     "key": "Khóa API",
-    "keyOptional": "Khóa API (để trống nếu máy chủ không cần)",
     "model": "Mô hình (tùy chọn)",
     "keyPrivacy": "Khóa được giữ trên máy này và chỉ được gửi đến nhà cung cấp bạn đã chọn.",
     "saveAndTest": "Lưu và kiểm tra",
@@ -61,9 +56,7 @@
     "status": {
       "checking": "Đang kiểm tra AI của bạn...",
       "device": "Trên máy này: {{model}}",
-      "openai": "Khóa OpenAI của bạn: {{model}}",
-      "anthropic": "Khóa Anthropic của bạn: {{model}}",
-      "compatible": "Máy chủ {{url}} của bạn: {{model}}"
+      "anthropic": "Khóa Anthropic của bạn: {{model}}"
     },
     "test": "Kiểm tra",
     "testOk": "Hoạt động tốt. {{model}} đã trả lời: {{reply}}",
@@ -85,7 +78,7 @@
     "timeoutSaveFailed": "Không lưu được giới hạn thời gian. Hãy thử lại."
   },
   "wizard": {
-    "ownKeyLink": "Dùng khóa của tôi thay thế (OpenAI, Anthropic hoặc máy chủ khác)",
+    "ownKeyLink": "Dùng khóa Anthropic của tôi thay thế",
     "ownKeyReady": "Khóa AI của riêng bạn đã được thiết lập. Bạn đã sẵn sàng."
   },
   "engine": {

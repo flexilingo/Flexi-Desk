@@ -89,7 +89,7 @@ The desktop app looks and works like the [FlexiLingo website][website-url], with
 ## 🔒 Privacy
 
 - **Your files stay on your computer.** PDFs and photos are copied into the app's own folder and are never uploaded. Text recognition for scanned pages runs on your computer.
-- **Your AI, by default.** AI features (tutor, writing feedback, Ask Lena, exam explanations, deck-making) use your own AI first: a model running on your computer through [Ollama](https://ollama.com), or your own OpenAI or Anthropic key. FlexiLingo's cloud AI is used only if you turn it on. Exam scores come from the FlexiLingo server.
+- **Your AI, by default.** AI features (tutor, writing feedback, Ask Lena, exam explanations, deck-making) use your own AI first: a model running on your computer through [Ollama](https://ollama.com), or your own Anthropic key. FlexiLingo's cloud AI is used only if you turn it on. Exam scores come from the FlexiLingo server.
 - **Anonymous usage counts.** The app sends a count when it opens and the names of the screens you use, with the app version, your system and the app language — never your files, text, words or recordings. Turn it off any time in **Settings → General → Usage statistics**.
 
 ## 🏗 Architecture

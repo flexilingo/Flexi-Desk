@@ -15,7 +15,7 @@ export const StudySpeechContext = createContext<StudySpeechSettings>({
 
 /**
  * Speaks text through the shared voice stack: the cloud voice when signed in, else the
- * best device voice, else the OS / OpenAI voice from Rust — in the language of the deck
+ * best device voice, else the OS voice from Rust — in the language of the deck
  * being studied (every language the stack can speak), never blindly in English.
  * Failures are non-fatal — audio is an enhancement, never a blocker for an activity.
  */

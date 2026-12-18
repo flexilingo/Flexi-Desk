@@ -13,14 +13,9 @@
     "working": "جارٍ الإعداد...",
     "provider": "المزوّد",
     "providers": {
-      "openai": "OpenAI",
-      "anthropic": "Anthropic",
-      "compatible": "آخر (متوافق مع OpenAI)"
+      "anthropic": "Anthropic"
     },
-    "baseUrl": "عنوان الخادم",
-    "baseUrlHint": "لـ LM Studio أو OpenRouter أو أي خادم متوافق مع OpenAI، مثل http://localhost:1234",
     "key": "مفتاح API",
-    "keyOptional": "مفتاح API (اتركه فارغًا إذا لم يطلبه الخادم)",
     "model": "النموذج (اختياري)",
     "keyPrivacy": "يبقى المفتاح على هذا الجهاز ولا يُرسل إلا إلى المزوّد الذي اخترته.",
     "saveAndTest": "حفظ واختبار",
@@ -61,9 +56,7 @@
     "status": {
       "checking": "جارٍ فحص الذكاء الاصطناعي الخاص بك...",
       "device": "على هذا الجهاز: {{model}}",
-      "openai": "مفتاح OpenAI الخاص بك: {{model}}",
-      "anthropic": "مفتاح Anthropic الخاص بك: {{model}}",
-      "compatible": "خادمك {{url}}: {{model}}"
+      "anthropic": "مفتاح Anthropic الخاص بك: {{model}}"
     },
     "test": "اختبار",
     "testOk": "يعمل. أجاب {{model}}: {{reply}}",
@@ -88,7 +81,7 @@
     "timeoutMinutes_many": "{{count}} دقيقة"
   },
   "wizard": {
-    "ownKeyLink": "استخدام مفتاحي الخاص بدلاً من ذلك (OpenAI أو Anthropic أو خادم آخر)",
+    "ownKeyLink": "استخدام مفتاح Anthropic الخاص بي بدلاً من ذلك",
     "ownKeyReady": "تم إعداد مفتاح الذكاء الاصطناعي الخاص بك. أنت جاهز."
   },
   "engine": {

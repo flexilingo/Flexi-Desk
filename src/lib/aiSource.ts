@@ -10,7 +10,7 @@
  * Pure on purpose: the store/hook gather the facts, this decides.
  */
 
-export type AiProviderId = 'ollama' | 'openai' | 'anthropic';
+export type AiProviderId = 'ollama' | 'anthropic';
 
 /** Why the user's own AI cannot answer yet. */
 export type AiNotReadyReason =
@@ -46,7 +46,7 @@ export interface AiFacts {
   /** `ai_provider`; an unset value means the on-device model. */
   provider: AiProviderId;
   model: string | null;
-  /** A key is stored for the chosen provider (or a custom address that needs none). */
+  /** A key is stored for the chosen provider. */
   hasCredentials: boolean;
   /** On-device model facts. `null` while unknown. */
   local: {
@@ -119,7 +119,6 @@ export function routeOf(source: AiSource): 'cloud' | 'local' {
 
 /** Provider names the Settings and setup UI offer. */
 export const OWN_KEY_DEFAULT_MODEL: Record<Exclude<AiProviderId, 'ollama'>, string> = {
-  openai: 'gpt-4o-mini',
   anthropic: 'claude-sonnet-4-20250514',
 };
 

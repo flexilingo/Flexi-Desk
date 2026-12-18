@@ -31,8 +31,8 @@ describe('AI source policy', () => {
   });
 
   it('uses the user\'s own key when that is the chosen provider', () => {
-    const s = resolveAiSource(facts({ provider: 'openai', model: 'gpt-4o-mini', hasCredentials: true, local: null }));
-    expect(s).toEqual({ kind: 'own', origin: 'own_key', provider: 'openai', model: 'gpt-4o-mini' });
+    const s = resolveAiSource(facts({ provider: 'anthropic', model: 'claude-test', hasCredentials: true, local: null }));
+    expect(s).toEqual({ kind: 'own', origin: 'own_key', provider: 'anthropic', model: 'claude-test' });
   });
 
   it('a paid, signed-in user is NOT routed to the cloud unless they switched it on', () => {

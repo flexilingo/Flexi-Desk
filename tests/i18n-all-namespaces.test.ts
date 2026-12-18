@@ -11,7 +11,7 @@ const NAMESPACES = fs
   .sort();
 
 /** Brand / product names and technical strings that legitimately read the same in every language. */
-const SAME_AS_ENGLISH = [/^(FlexiLingo|FlexiDesk|OpenAI|Anthropic|Ollama|Whisper)\b/, /^~?[0-9]/];
+const SAME_AS_ENGLISH = [/^(FlexiLingo|FlexiDesk|Anthropic|Ollama|Whisper)\b/, /^~?[0-9]/];
 
 const load = (locale: string, ns: string): Record<string, unknown> =>
   JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, locale, `${ns}.json`), 'utf8'));

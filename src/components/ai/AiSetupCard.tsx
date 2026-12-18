@@ -52,8 +52,6 @@ function Progress({ percent, label }: { percent: number | null; label: string })
   );
 }
 
-type KeyProvider = 'openai' | 'anthropic' | 'compatible';
-
 interface Props {
   /** Why the card is showing; shown as its first line. Defaults to a generic line. */
   reason?: AiNotReadyReason;
@@ -67,7 +65,7 @@ interface Props {
 /**
  * "Set up your AI": the one place every AI feature sends a user whose own AI is not
  * ready. Two easy paths - install the model on this computer in one click, or paste
- * your own key (OpenAI, Anthropic, or any OpenAI-compatible address). It never
+ * your own Anthropic key. It never
  * offers FlexiLingo's cloud as a stand-in; that is a separate, explicit setting.
  */
 export function AiSetupCard({ reason, onReady, compact = false, className }: Props) {
@@ -95,9 +93,7 @@ export function AiSetupCard({ reason, onReady, compact = false, className }: Pro
   const [busy, setBusy] = useState<'local' | 'key' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const [keyProvider, setKeyProvider] = useState<KeyProvider>('openai');
   const [apiKey, setApiKey] = useState('');
-  const [baseUrl, setBaseUrl] = useState('');
   const [model, setModel] = useState('');
 
   // Setup finished (here or anywhere else): hand control back exactly once.
@@ -170,16 +166,10 @@ export function AiSetupCard({ reason, onReady, compact = false, className }: Pro
     setBusy('key');
     setError(null);
     try {
-      const provider = keyProvider === 'compatible' ? 'openai' : keyProvider;
       await saveOwnKey({
-        provider,
+        provider: 'anthropic',
         apiKey,
-        baseUrl: keyProvider === 'compatible' ? baseUrl : '',
-        model:
-          model ||
-          (keyProvider === 'anthropic'
-            ? OWN_KEY_DEFAULT_MODEL.anthropic
-            : OWN_KEY_DEFAULT_MODEL.openai),
+        model: model || OWN_KEY_DEFAULT_MODEL.anthropic,
       });
       // A real tiny prompt: a typo in the key shows up here, not in the middle of a feature.
       await invoke('ai_test');
@@ -193,8 +183,7 @@ export function AiSetupCard({ reason, onReady, compact = false, className }: Pro
     }
   };
 
-  const keyReady =
-    keyProvider === 'compatible' ? baseUrl.trim().length > 0 : apiKey.trim().length > 0;
+  const keyReady = apiKey.trim().length > 0;
 
   const localLabel = isInstalling
     ? t('setup.installing')
@@ -264,55 +253,18 @@ export function AiSetupCard({ reason, onReady, compact = false, className }: Pro
             if (keyReady) void runKeySetup();
           }}
         >
-          <div
-            className="flex flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label={t('setup.provider')}
-          >
-            {(['openai', 'anthropic', 'compatible'] as const).map((p) => (
-              <button
-                key={p}
-                type="button"
-                aria-pressed={keyProvider === p}
-                onClick={() => setKeyProvider(p)}
-                className={cn(
-                  'inline-flex h-8 items-center rounded-md border px-3 text-[13px] font-medium transition-colors',
-                  keyProvider === p
-                    ? 'border-accent bg-accent/10 text-foreground'
-                    : 'border-input bg-card text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {t(`setup.providers.${p}`)}
-              </button>
-            ))}
-          </div>
-
-          {keyProvider === 'compatible' && (
-            <label className="block space-y-1">
-              <span className="text-xs font-medium text-foreground">{t('setup.baseUrl')}</span>
-              <Input
-                dir="ltr"
-                value={baseUrl}
-                onChange={(e) => setBaseUrl(e.target.value)}
-                placeholder="http://localhost:1234"
-                autoComplete="off"
-              />
-              <span className="block text-[11px] text-muted-foreground">
-                {t('setup.baseUrlHint')}
-              </span>
-            </label>
-          )}
+          <p className="m-0 text-[13px] font-medium text-foreground" title={t('setup.provider')}>
+            {t('setup.providers.anthropic')}
+          </p>
 
           <label className="block space-y-1">
-            <span className="text-xs font-medium text-foreground">
-              {keyProvider === 'compatible' ? t('setup.keyOptional') : t('setup.key')}
-            </span>
+            <span className="text-xs font-medium text-foreground">{t('setup.key')}</span>
             <Input
               dir="ltr"
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder={keyProvider === 'anthropic' ? 'sk-ant-...' : 'sk-...'}
+              placeholder="sk-ant-..."
               autoComplete="off"
             />
           </label>
@@ -323,11 +275,7 @@ export function AiSetupCard({ reason, onReady, compact = false, className }: Pro
               dir="ltr"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder={
-                keyProvider === 'anthropic'
-                  ? OWN_KEY_DEFAULT_MODEL.anthropic
-                  : OWN_KEY_DEFAULT_MODEL.openai
-              }
+              placeholder={OWN_KEY_DEFAULT_MODEL.anthropic}
               autoComplete="off"
             />
           </label>

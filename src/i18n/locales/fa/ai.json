@@ -13,14 +13,9 @@
     "working": "در حال راه‌اندازی...",
     "provider": "سرویس‌دهنده",
     "providers": {
-      "openai": "OpenAI",
-      "anthropic": "Anthropic",
-      "compatible": "دیگر (سازگار با OpenAI)"
+      "anthropic": "Anthropic"
     },
-    "baseUrl": "نشانی سرور",
-    "baseUrlHint": "برای LM Studio، OpenRouter یا هر سرور سازگار با OpenAI، مثلاً http://localhost:1234",
     "key": "کلید API",
-    "keyOptional": "کلید API (اگر سرور نیاز ندارد خالی بگذارید)",
     "model": "مدل (اختیاری)",
     "keyPrivacy": "کلید فقط روی همین رایانه می‌ماند و تنها به سرویس‌دهنده‌ای که انتخاب کرده‌اید فرستاده می‌شود.",
     "saveAndTest": "ذخیره و آزمایش",
@@ -61,9 +56,7 @@
     "status": {
       "checking": "در حال بررسی هوش مصنوعی شما...",
       "device": "روی همین رایانه: {{model}}",
-      "openai": "کلید OpenAI شما: {{model}}",
-      "anthropic": "کلید Anthropic شما: {{model}}",
-      "compatible": "سرور شما {{url}}: {{model}}"
+      "anthropic": "کلید Anthropic شما: {{model}}"
     },
     "test": "آزمایش",
     "testOk": "کار می‌کند. {{model}} جواب داد: {{reply}}",
@@ -85,7 +78,7 @@
     "timeoutSaveFailed": "مهلت ذخیره نشد. دوباره امتحان کنید."
   },
   "wizard": {
-    "ownKeyLink": "به‌جای آن از کلید خودم استفاده کنم (OpenAI، Anthropic یا سرور دیگر)",
+    "ownKeyLink": "به‌جای آن از کلید Anthropic خودم استفاده کنم",
     "ownKeyReady": "کلید هوش مصنوعی خودتان راه‌اندازی شد. آماده‌اید."
   },
   "engine": {

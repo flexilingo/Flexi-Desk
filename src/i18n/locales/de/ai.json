@@ -13,14 +13,9 @@
     "working": "Wird eingerichtet...",
     "provider": "Anbieter",
     "providers": {
-      "openai": "OpenAI",
-      "anthropic": "Anthropic",
-      "compatible": "Andere (OpenAI-kompatibel)"
+      "anthropic": "Anthropic"
     },
-    "baseUrl": "Serveradresse",
-    "baseUrlHint": "Für LM Studio, OpenRouter oder jeden OpenAI-kompatiblen Server, zum Beispiel http://localhost:1234",
     "key": "API-Schlüssel",
-    "keyOptional": "API-Schlüssel (leer lassen, wenn der Server keinen braucht)",
     "model": "Modell (optional)",
     "keyPrivacy": "Der Schlüssel bleibt auf diesem Computer und wird nur an den gewählten Anbieter gesendet.",
     "saveAndTest": "Speichern und testen",
@@ -61,9 +56,7 @@
     "status": {
       "checking": "Deine KI wird geprüft...",
       "device": "Auf diesem Computer: {{model}}",
-      "openai": "Dein OpenAI-Schlüssel: {{model}}",
-      "anthropic": "Dein Anthropic-Schlüssel: {{model}}",
-      "compatible": "Dein Server {{url}}: {{model}}"
+      "anthropic": "Dein Anthropic-Schlüssel: {{model}}"
     },
     "test": "Testen",
     "testOk": "Es funktioniert. {{model}} hat geantwortet: {{reply}}",
@@ -85,7 +78,7 @@
     "timeoutSaveFailed": "Das Zeitlimit konnte nicht gespeichert werden. Versuche es erneut."
   },
   "wizard": {
-    "ownKeyLink": "Stattdessen meinen eigenen Schlüssel verwenden (OpenAI, Anthropic oder ein anderer Server)",
+    "ownKeyLink": "Stattdessen meinen eigenen Anthropic-Schlüssel verwenden",
     "ownKeyReady": "Dein eigener KI-Schlüssel ist eingerichtet. Du kannst loslegen."
   },
   "engine": {

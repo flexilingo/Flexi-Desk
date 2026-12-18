@@ -48,15 +48,30 @@ pub fn read_ai_settings(conn: &Connection) -> AiSettings {
     }
 }
 
-/// The key an OpenAI-compatible call authenticates with. A custom base URL
-/// (LM Studio, OpenRouter, a local gateway) may need no key at all, so an empty
-/// key is allowed there; the official endpoint always needs one.
-fn openai_key<'a>(api_key: Option<&'a str>, base_url: Option<&str>) -> Result<&'a str, String> {
-    match api_key.map(str::trim).filter(|k| !k.is_empty()) {
-        Some(k) => Ok(k),
-        None if base_url.map(|u| !u.trim().is_empty()).unwrap_or(false) => Ok(""),
-        None => Err("AI_KEY_MISSING".to_string()),
+/// One-time clean-up of settings an older version saved for a provider that no
+/// longer exists (OpenAI). A user who had chosen it is moved to the on-device
+/// default; the model name saved with it (an OpenAI model) is dropped so the
+/// on-device model is picked again from what is installed, and the saved key and
+/// address are deleted. Safe to run at every start-up.
+pub fn migrate_removed_providers(conn: &Connection) {
+    let saved: Option<String> = conn
+        .query_row(
+            "SELECT value FROM settings WHERE key = 'ai_provider'",
+            [],
+            |row| row.get(0),
+        )
+        .ok();
+    if saved.as_deref() == Some("openai") {
+        let _ = conn.execute(
+            "UPDATE settings SET value = 'ollama', updated_at = datetime('now') WHERE key = 'ai_provider'",
+            [],
+        );
+        let _ = conn.execute("DELETE FROM settings WHERE key = 'ai_model'", []);
     }
+    let _ = conn.execute(
+        "DELETE FROM settings WHERE key IN ('openai_api_key', 'openai_base_url')",
+        [],
+    );
 }
 
 /// Send a chat completion request to Ollama's API.
@@ -125,71 +140,6 @@ pub async fn ollama_chat(
         .map_err(|e| format!("Failed to parse Ollama response: {e}"))?;
 
     let content = json["message"]["content"]
-        .as_str()
-        .unwrap_or("")
-        .to_string();
-
-    Ok(content)
-}
-
-/// Send a chat completion to OpenAI-compatible API.
-pub async fn openai_chat(
-    model: &str,
-    messages: Vec<ChatMessage>,
-    api_key: &str,
-    base_url: Option<&str>,
-    temperature: Option<f64>,
-    max_tokens: Option<u32>,
-    json_mode: bool,
-) -> Result<String, String> {
-    let url = format!(
-        "{}/v1/chat/completions",
-        base_url.unwrap_or("https://api.openai.com")
-    );
-
-    let mut body = serde_json::json!({
-        "model": model,
-        "messages": messages,
-    });
-
-    if let Some(temp) = temperature {
-        body["temperature"] = serde_json::json!(temp);
-    }
-    if let Some(max) = max_tokens {
-        body["max_tokens"] = serde_json::json!(max);
-    }
-    if json_mode {
-        body["response_format"] = serde_json::json!({"type": "json_object"});
-    }
-
-    let client = reqwest::Client::new();
-    let mut request = client.post(&url).json(&body);
-    if !api_key.is_empty() {
-        request = request.header("Authorization", format!("Bearer {api_key}"));
-    }
-    let response = request
-        .send()
-        .await
-        .map_err(|e| {
-            if e.is_connect() && url.contains("localhost") {
-                "AI service is not running. Please start Ollama or check your AI provider settings.".to_string()
-            } else {
-                format!("OpenAI request failed: {e}")
-            }
-        })?;
-
-    if !response.status().is_success() {
-        let status = response.status();
-        let text = response.text().await.unwrap_or_default();
-        return Err(format!("OpenAI error ({status}): {text}"));
-    }
-
-    let json: serde_json::Value = response
-        .json()
-        .await
-        .map_err(|e| format!("Failed to parse OpenAI response: {e}"))?;
-
-    let content = json["choices"][0]["message"]["content"]
         .as_str()
         .unwrap_or("")
         .to_string();
@@ -390,10 +340,6 @@ async fn dispatch_chat(
         "ollama" => {
             ollama_chat(model, messages, base_url, temperature, max_tokens, json_mode).await
         }
-        "openai" => {
-            let key = openai_key(api_key, base_url)?;
-            openai_chat(model, messages, key, base_url, temperature, max_tokens, json_mode).await
-        }
         "anthropic" => {
             let key = api_key.filter(|k| !k.trim().is_empty()).ok_or("AI_KEY_MISSING")?;
             anthropic_chat(model, messages, key, temperature, max_tokens, json_mode).await
@@ -475,91 +421,6 @@ pub async fn ollama_chat_stream(
                 }
                 if json["done"].as_bool() == Some(true) {
                     return Ok(full_response);
-                }
-            }
-        }
-    }
-
-    Ok(full_response)
-}
-
-/// Stream a chat completion from an OpenAI-compatible API (SSE format).
-pub async fn openai_chat_stream(
-    base_url: &str,
-    api_key: &str,
-    model: &str,
-    messages: &[ChatMessage],
-    temperature: Option<f64>,
-    max_tokens: Option<u32>,
-    on_token: impl Fn(&str),
-) -> Result<String, String> {
-    let url = format!(
-        "{}/v1/chat/completions",
-        base_url.trim_end_matches('/')
-    );
-
-    let mut body = serde_json::json!({
-        "model": model,
-        "messages": messages,
-        "stream": true,
-    });
-
-    if let Some(temp) = temperature {
-        body["temperature"] = serde_json::json!(temp);
-    }
-    if let Some(max) = max_tokens {
-        body["max_tokens"] = serde_json::json!(max);
-    }
-
-    let client = reqwest::Client::new();
-    let mut request = client.post(&url).json(&body);
-    if !api_key.is_empty() {
-        request = request.header("Authorization", format!("Bearer {api_key}"));
-    }
-    let response = request
-        .send()
-        .await
-        .map_err(|e| {
-            if e.is_connect() && url.contains("localhost") {
-                "AI service is not running. Please start Ollama or check your AI provider settings.".to_string()
-            } else {
-                format!("OpenAI stream request failed: {e}")
-            }
-        })?;
-
-    if !response.status().is_success() {
-        let status = response.status();
-        let text = response.text().await.unwrap_or_default();
-        return Err(format!("OpenAI error ({status}): {text}"));
-    }
-
-    let mut full_response = String::new();
-    let mut buffer = String::new();
-    let mut stream = response.bytes_stream();
-
-    while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|e| format!("OpenAI stream read error: {e}"))?;
-        buffer.push_str(&String::from_utf8_lossy(&chunk));
-
-        while let Some(newline_pos) = buffer.find('\n') {
-            let line: String = buffer.drain(..=newline_pos).collect();
-            let line = line.trim();
-            if line.is_empty() {
-                continue;
-            }
-
-            if let Some(data) = line.strip_prefix("data: ") {
-                let data = data.trim();
-                if data == "[DONE]" {
-                    return Ok(full_response);
-                }
-                if let Ok(json) = serde_json::from_str::<serde_json::Value>(data) {
-                    if let Some(content) = json["choices"][0]["delta"]["content"].as_str() {
-                        if !content.is_empty() {
-                            on_token(content);
-                            full_response.push_str(content);
-                        }
-                    }
                 }
             }
         }
@@ -685,12 +546,6 @@ pub async fn chat_completion_stream(
             let url = base_url.unwrap_or("http://localhost:11434");
             ollama_chat_stream(url, model, &messages, temperature, on_token).await
         }
-        "openai" => {
-            let key = openai_key(api_key, base_url)?;
-            let url = base_url.unwrap_or("https://api.openai.com");
-            openai_chat_stream(url, key, model, &messages, temperature, max_tokens, on_token)
-                .await
-        }
         "anthropic" => {
             let key = api_key.filter(|k| !k.trim().is_empty()).ok_or("AI_KEY_MISSING")?;
             let url = base_url.unwrap_or("https://api.anthropic.com/v1");
@@ -715,20 +570,61 @@ pub async fn chat_completion_stream(
 }
 
 #[cfg(test)]
-mod key_tests {
-    use super::openai_key;
+mod migration_tests {
+    use super::*;
 
-    #[test]
-    fn official_endpoint_needs_a_key() {
-        assert_eq!(openai_key(None, None), Err("AI_KEY_MISSING".to_string()));
-        assert_eq!(openai_key(Some("  "), None), Err("AI_KEY_MISSING".to_string()));
-        assert_eq!(openai_key(Some("sk-1"), None), Ok("sk-1"));
+    fn conn_with(rows: &[(&str, &str)]) -> Connection {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL,
+                updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );",
+        )
+        .unwrap();
+        for (k, v) in rows {
+            conn.execute(
+                "INSERT INTO settings (key, value) VALUES (?1, ?2)",
+                rusqlite::params![k, v],
+            )
+            .unwrap();
+        }
+        conn
+    }
+
+    fn get(conn: &Connection, key: &str) -> Option<String> {
+        conn.query_row(
+            "SELECT value FROM settings WHERE key = ?1",
+            rusqlite::params![key],
+            |row| row.get(0),
+        )
+        .ok()
     }
 
     #[test]
-    fn custom_address_may_need_no_key() {
-        assert_eq!(openai_key(None, Some("http://localhost:1234")), Ok(""));
-        assert_eq!(openai_key(None, Some("  ")), Err("AI_KEY_MISSING".to_string()));
+    fn a_removed_provider_moves_to_the_on_device_default() {
+        let conn = conn_with(&[
+            ("ai_provider", "openai"),
+            ("ai_model", "some-hosted-model"),
+            ("openai_api_key", "key-1"),
+            ("openai_base_url", "http://localhost:1234"),
+            ("anthropic_api_key", "key-2"),
+        ]);
+        migrate_removed_providers(&conn);
+        assert_eq!(get(&conn, "ai_provider").as_deref(), Some("ollama"));
+        assert_eq!(get(&conn, "ai_model"), None);
+        assert_eq!(get(&conn, "openai_api_key"), None);
+        assert_eq!(get(&conn, "openai_base_url"), None);
+        assert_eq!(get(&conn, "anthropic_api_key").as_deref(), Some("key-2"));
+    }
+
+    #[test]
+    fn other_choices_are_left_alone() {
+        let conn = conn_with(&[("ai_provider", "anthropic"), ("ai_model", "m-1")]);
+        migrate_removed_providers(&conn);
+        assert_eq!(get(&conn, "ai_provider").as_deref(), Some("anthropic"));
+        assert_eq!(get(&conn, "ai_model").as_deref(), Some("m-1"));
     }
 }
 

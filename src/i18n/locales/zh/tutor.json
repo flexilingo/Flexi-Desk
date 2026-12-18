@@ -73,7 +73,6 @@
   },
   "providers": {
     "ollama": "Ollama（本地）",
-    "openai": "OpenAI",
     "anthropic": "Anthropic"
   },
   "wizard": {

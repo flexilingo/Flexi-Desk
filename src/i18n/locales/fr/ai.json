@@ -13,14 +13,9 @@
     "working": "Configuration en cours...",
     "provider": "Fournisseur",
     "providers": {
-      "openai": "OpenAI",
-      "anthropic": "Anthropic",
-      "compatible": "Autre (compatible OpenAI)"
+      "anthropic": "Anthropic"
     },
-    "baseUrl": "Adresse du serveur",
-    "baseUrlHint": "Pour LM Studio, OpenRouter ou tout serveur compatible OpenAI, par exemple http://localhost:1234",
     "key": "Clé API",
-    "keyOptional": "Clé API (laissez vide si le serveur n'en demande pas)",
     "model": "Modèle (facultatif)",
     "keyPrivacy": "La clé reste sur cet ordinateur et n'est envoyée qu'au fournisseur que vous avez choisi.",
     "saveAndTest": "Enregistrer et tester",
@@ -61,9 +56,7 @@
     "status": {
       "checking": "Vérification de votre IA...",
       "device": "Sur cet ordinateur : {{model}}",
-      "openai": "Votre clé OpenAI : {{model}}",
-      "anthropic": "Votre clé Anthropic : {{model}}",
-      "compatible": "Votre serveur {{url}} : {{model}}"
+      "anthropic": "Votre clé Anthropic : {{model}}"
     },
     "test": "Tester",
     "testOk": "Ça fonctionne. {{model}} a répondu : {{reply}}",
@@ -85,7 +78,7 @@
     "timeoutSaveFailed": "Le délai n'a pas pu être enregistré. Réessayez."
   },
   "wizard": {
-    "ownKeyLink": "Utiliser plutôt ma propre clé (OpenAI, Anthropic ou un autre serveur)",
+    "ownKeyLink": "Utiliser plutôt ma propre clé Anthropic",
     "ownKeyReady": "Votre propre clé d'IA est configurée. Vous êtes prêt."
   },
   "engine": {

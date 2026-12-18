@@ -46,8 +46,8 @@ const DECKS = [
 function setup(
   opts: { signedIn?: boolean; pro?: boolean; cloud?: boolean; noAi?: boolean; translation?: object; decks?: object[]; ai?: object } = {},
 ) {
-  // The user's own AI: a saved OpenAI key unless the test says they have none.
-  useAiSourceStore.setState({ loaded: true, provider: 'openai', model: 'gpt-4o-mini', baseUrl: '', hasKey: !opts.noAi, cloudOptIn: !!opts.cloud });
+  // The user's own AI: a saved Anthropic key unless the test says they have none.
+  useAiSourceStore.setState({ loaded: true, provider: 'anthropic', model: 'claude-test', hasKey: !opts.noAi, cloudOptIn: !!opts.cloud });
   useAuthStore.setState({ session: opts.signedIn ? SIGNED_IN : null, isLoading: false });
   useSubscriptionStore.setState({
     subscription: opts.pro ? { tier: 'pro', planId: 'p', status: 'active', periodStart: '', periodEnd: '', hasStripeSubscription: true } : null,
